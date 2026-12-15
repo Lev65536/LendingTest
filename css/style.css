@@ -453,22 +453,21 @@ button, input, textarea, select {
 .service-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 20px;
 }
 
 .service {
   background: white;
   border: 1px solid #e1e5e8;
-  padding: 32px 32px 24px;
-  min-height: 295px;
+  padding: 22px 24px 18px;
   transition: .22s;
   display: flex;
   flex-direction: column;
 }
 
 .service:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 35px #18222b12;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px #18222b12;
 }
 
 .s-top {
@@ -481,34 +480,34 @@ button, input, textarea, select {
 
 .s-top b {
   color: var(--orange);
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .s-icon {
-  font-size: 32px;
+  font-size: 24px;
   color: var(--orange);
-  margin: 22px 0 14px;
+  margin: 12px 0 8px;
+  line-height: 1;
 }
 
 .service h3 {
-  font-size: 19px;
-  line-height: 1.3;
-  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.28;
+  margin: 0 0 8px;
 }
 
 .service p {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.65;
-  min-height: 54px;
-  margin: 0 0 20px;
+  line-height: 1.55;
+  margin: 0 0 14px;
 }
 
 .service button {
   margin-top: auto;
   border: 0;
   border-top: 1px solid #e6e9eb;
-  padding: 14px 0 0;
+  padding: 11px 0 0;
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -521,6 +520,31 @@ button, input, textarea, select {
 .service button i {
   color: var(--orange);
   font-style: normal;
+}
+
+/* Компактное скрытие лишних карточек услуг по аналогии с прайсом */
+#services:not(.is-expanded) .service-grid > .service:nth-child(n + 4) {
+  display: none;
+}
+
+.services-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 10px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.services-toggle-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
 }
 
 .about {
@@ -708,7 +732,6 @@ button, input, textarea, select {
   margin-top: 20px;
 }
 
-/* Лента кейсов и счётчик */
 .works-toolbar {
   display: flex;
   align-items: center;
@@ -834,8 +857,9 @@ button, input, textarea, select {
 
 .contact-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  align-items: start;
 }
 
 .contact h2 {
@@ -850,7 +874,7 @@ button, input, textarea, select {
 }
 
 .contact-direct {
-  margin-top: 40px;
+  margin-top: 32px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -868,11 +892,96 @@ button, input, textarea, select {
   font-weight: 800;
 }
 
-.contact form {
-  background: white;
-  padding: 36px;
+.lead-cta-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 36px 32px;
   display: grid;
-  gap: 16px;
+  gap: 14px;
+  align-content: start;
+}
+
+.lead-cta-card strong {
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.lead-cta-card p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.lead-cta-btn {
+  width: 100%;
+  min-height: 58px;
+  font-size: 13px;
+}
+
+.lead-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lead-modal[hidden] {
+  display: none;
+}
+
+.lead-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 21, 27, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.lead-modal form.lead-form {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: white;
+  padding: 28px 32px;
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.lead-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lead-form-head strong {
+  font-size: 16px;
+}
+
+.lead-close-btn {
+  background: none;
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lead-close-btn:hover {
+  border-color: var(--orange);
+  color: var(--text);
 }
 
 .contact label {
@@ -912,22 +1021,38 @@ button, input, textarea, select {
   width: 100%;
 }
 
+.submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
 .form-note {
   font-size: 11px;
   color: #8b969e;
 }
 
-.success {
+.form-status {
   display: none;
   white-space: pre-line;
-  background: #e6f4e9;
-  color: #226c3c;
-  padding: 14px;
+  padding: 12px 14px;
   font-size: 13px;
+  border: 1px solid transparent;
 }
 
-.success.show {
+.form-status.is-visible {
   display: block;
+}
+
+.form-status.is-success {
+  background: #e6f4e9;
+  color: #226c3c;
+  border-color: #b7dfc1;
+}
+
+.form-status.is-error {
+  background: #fdecec;
+  color: #9b2c2c;
+  border-color: #f5c2c2;
 }
 
 footer {
@@ -978,8 +1103,7 @@ footer {
   font-size: 11px;
 }
 
-.mobile-float-cta,
-.mobile-contact-trigger {
+.mobile-float-cta {
   display: none;
 }
 
@@ -1142,6 +1266,7 @@ footer {
   #services .service-grid > * { padding: 12px 14px; min-height: 0; }
   #services .service-grid h3 { font-size: 15px; line-height: 1.25; margin: 0; }
   #services .service-grid button { font-size: 12px; margin-top: 6px; padding-top: 8px; }
+  .services-toggle-btn { width: 100%; margin-top: 12px; }
 
   .about-grid, .price-grid, .contact-grid { grid-template-columns: 1fr; gap: 20px; }
   .about-image { height: 190px; margin-right: 6px; }
@@ -1196,27 +1321,12 @@ footer {
   .contact-grid > div > p { font-size: 13px; line-height: 1.55; }
   .contact-direct { margin-top: 14px; gap: 4px; }
   .contact-direct a { font-size: 18px; }
-  .contact form { padding: 16px; gap: 10px; }
+  .lead-cta-card { padding: 20px 16px; gap: 10px; }
+  .lead-cta-card strong { font-size: 18px; }
+  .lead-cta-btn { min-height: 50px; }
+  .lead-modal { padding: 12px; }
+  .lead-modal form.lead-form { padding: 18px 16px; gap: 10px; max-height: calc(100vh - 24px); }
   .contact input:not([type=checkbox]), .contact select, .contact textarea { padding: 10px; font-size: 13px; }
-
-  form:not(.is-form-open) {
-    display: none !important;
-  }
-
-  .mobile-contact-trigger {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin-top: 12px;
-    padding: 12px 16px;
-    background: #ea580c;
-    color: #fff;
-    border: 0;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
 
   footer { padding: 28px 0 14px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 16px; padding-bottom: 20px; }

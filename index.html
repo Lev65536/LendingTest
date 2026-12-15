@@ -27,7 +27,7 @@
     </nav>
     <div class="head-right">
       <a class="tel" href="tel:+79990000000" data-bind="phone">+7 (999) 000-00-00</a>
-      <a class="head-btn" href="#request">Оставить заявку <b>↗</b></a>
+      <a class="head-btn" href="#request" data-open-lead>Оставить заявку <b>↗</b></a>
     </div>
   </div>
 </header>
@@ -44,7 +44,7 @@
         </h1>
         <p class="hero-desc" data-path="hero.description">Промышленный альпинизм для жилых, коммерческих и промышленных объектов. Без лесов и автовышек — с точным расчётом и контролем безопасности.</p>
         <div class="hero-actions">
-          <a class="btn orange" href="#request"><span class="btn-text" data-path="hero.primaryBtn">Рассчитать стоимость</span> <span>↗</span></a>
+          <a class="btn orange" href="#request" data-open-lead><span class="btn-text" data-path="hero.primaryBtn">Рассчитать стоимость</span> <span>↗</span></a>
           <a class="btn outline" href="#services"><span class="btn-text" data-path="hero.secondaryBtn">Наши услуги</span> <span>↓</span></a>
         </div>
         <div class="hero-points" id="heroPoints"></div>
@@ -111,7 +111,7 @@
         </h2>
         <p data-path="about.description">Перед началом работ оцениваем объект, точки доступа и возможные риски. Согласовываем этапы, сроки и стоимость — заказчик понимает, что и когда будет сделано.</p>
         <div class="about-list" id="aboutList"></div>
-        <a class="btn dark" href="#request"><span class="btn-text" data-path="about.ctaLabel">Обсудить ваш объект</span> <span>↗</span></a>
+        <a class="btn dark" href="#request" data-open-lead><span class="btn-text" data-path="about.ctaLabel">Обсудить ваш объект</span> <span>↗</span></a>
       </div>
     </div>
   </section>
@@ -142,7 +142,7 @@
           <em data-path="prices.titleAccent">Без сюрпризов.</em>
         </h2>
         <p data-path="prices.description">Стоимость зависит от высоты, объёма, состояния поверхности, сложности доступа и материалов. Точную смету подготовим после оценки.</p>
-        <a class="btn orange" href="#request"><span class="btn-text" data-path="prices.ctaLabel">Запросить расчёт</span> <span>↗</span></a>
+        <a class="btn orange" href="#request" data-open-lead><span class="btn-text" data-path="prices.ctaLabel">Запросить расчёт</span> <span>↗</span></a>
       </div>
       <div class="price-table" id="priceTable"></div>
     </div>
@@ -163,27 +163,42 @@
         </div>
       </div>
 
-      <form id="leadForm">
-        <label>Ваше имя<input name="name" required placeholder="Имя"></label>
-        <label>Телефон<input name="phone" required type="tel" placeholder="+7 (___) ___-__-__"></label>
-        <label>Какая услуга нужна
-          <select name="service" id="serviceSelect">
-            <option value="">Выберите услугу</option>
-            <option>Герметизация межпанельных швов</option>
-            <option>Мойка окон и фасадов</option>
-            <option>Очистка кровли от снега и наледи</option>
-            <option>Монтаж и демонтаж конструкций</option>
-            <option>Ремонт и покраска фасадов</option>
-            <option>Монтаж кондиционеров и вентиляции</option>
-            <option>Другая задача</option>
-          </select>
-        </label>
-        <label>Комментарий<textarea name="message" rows="3" placeholder="Адрес объекта, высота, детали задачи"></textarea></label>
-        <label class="agree"><input type="checkbox" required> Согласен(на) на обработку персональных данных</label>
-        <button class="btn orange submit" type="submit"><span class="btn-text" data-path="contact.submitLabel">Отправить заявку</span> <span>↗</span></button>
-        <small class="form-note" data-path="contact.formNote">Демо-форма: данные показываются на экране и не отправляются.</small>
-        <div class="success" id="success"></div>
-      </form>
+      <div class="lead-cta-card" id="leadCtaCard">
+        <strong>Рассчитать стоимость работ</strong>
+        <p>Опишем порядок работ, сориентируем по срокам и подскажем, нужен ли предварительный осмотр объекта.</p>
+        <button type="button" class="btn orange lead-cta-btn" id="leadOpenBtn">
+          <span>Оставить заявку</span> <span>↗</span>
+        </button>
+      </div>
+
+      <div class="lead-modal" id="leadModal" hidden role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+        <div class="lead-modal-backdrop" id="leadModalBackdrop"></div>
+        <form id="leadForm" class="lead-form">
+          <div class="lead-form-head">
+            <strong id="leadModalTitle">Заявка на расчёт</strong>
+            <button type="button" class="lead-close-btn" id="leadCloseBtn" aria-label="Закрыть форму">Закрыть ×</button>
+          </div>
+          <label>Ваше имя<input name="name" required placeholder="Имя"></label>
+          <label>Телефон<input name="phone" required type="tel" placeholder="+7 (___) ___-__-__"></label>
+          <label>Какая услуга нужна
+            <select name="service" id="serviceSelect">
+              <option value="">Выберите услугу</option>
+              <option>Герметизация межпанельных швов</option>
+              <option>Мойка окон и фасадов</option>
+              <option>Очистка кровли от снега и наледи</option>
+              <option>Монтаж и демонтаж конструкций</option>
+              <option>Ремонт и покраска фасадов</option>
+              <option>Монтаж кондиционеров и вентиляции</option>
+              <option>Другая задача</option>
+            </select>
+          </label>
+          <label>Комментарий<textarea name="message" rows="3" placeholder="Адрес объекта, высота, детали задачи"></textarea></label>
+          <label class="agree"><input type="checkbox" required> Согласен(на) на обработку персональных данных</label>
+          <button class="btn orange submit" type="submit"><span class="btn-text" data-path="contact.submitLabel">Оставить заявку</span> <span>↗</span></button>
+          <small class="form-note" data-path="contact.formNote">Заявка отправляется напрямую в Telegram.</small>
+          <div class="form-status" id="success" role="status" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
   </section>
 </main>

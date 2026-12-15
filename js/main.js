@@ -1,5 +1,9 @@
 const STORAGE_KEY = "vysota_site_data_v1";
 
+// Настройки Telegram бота для приёма заявок
+const TELEGRAM_BOT_TOKEN = "";
+const TELEGRAM_CHAT_ID = "";
+
 function cloneData(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -59,12 +63,35 @@ function renderMultilineHtml(raw) {
 let editMode = false;
 let toolbarEl = null;
 
-function openMobileLeadForm() {
-  const form = document.querySelector("#contact form, #leadForm");
-  if (form && window.innerWidth <= 768) {
-    form.classList.add("is-form-open");
-    const trigger = document.querySelector(".mobile-contact-trigger");
-    if (trigger) trigger.style.display = "none";
+function setLeadModalOpen(open, options = {}) {
+  const modal = document.getElementById("leadModal");
+  const form = document.getElementById("leadForm");
+  if (!modal || !form) return;
+
+  const isCurrentlyOpen = !modal.hidden;
+  const nextOpen = options.toggle && isCurrentlyOpen ? false : Boolean(open);
+
+  modal.hidden = !nextOpen;
+  document.body.style.overflow = nextOpen ? "hidden" : "";
+
+  if (options.service) {
+    const select = document.getElementById("serviceSelect");
+    if (select) {
+      const hasOption = Array.from(select.options).some((opt) => opt.value === options.service);
+      if (!hasOption && options.service) {
+        const extraOpt = document.createElement("option");
+        extraOpt.value = options.service;
+        extraOpt.textContent = options.service;
+        select.appendChild(extraOpt);
+      }
+      select.value = options.service;
+    }
+  }
+
+  if (nextOpen && options.focus !== false) {
+    setTimeout(() => {
+      form.querySelector('input[name="name"]')?.focus();
+    }, 80);
   }
 }
 
@@ -215,19 +242,47 @@ function renderAll() {
   }
 
   bindServiceButtons();
+  syncServicesToggle();
   syncWorksCarousel();
   syncPricesToggle();
   if (editMode) enableInlineEditing();
+}
+
+function syncServicesToggle() {
+  const section = document.getElementById("services");
+  const grid = document.getElementById("serviceGrid");
+  if (!section || !grid) return;
+
+  const cards = Array.from(grid.querySelectorAll(".service"));
+  let btn = section.querySelector(".services-toggle-btn");
+
+  if (cards.length <= 3) {
+    if (btn) btn.remove();
+    section.classList.remove("is-expanded");
+    return;
+  }
+
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "services-toggle-btn";
+    btn.addEventListener("click", () => {
+      const expanded = section.classList.toggle("is-expanded");
+      const count = grid.querySelectorAll(".service").length;
+      btn.textContent = expanded ? "Свернуть" : `Показать все (${count})`;
+    });
+    grid.after(btn);
+  }
+
+  const expanded = section.classList.contains("is-expanded");
+  btn.textContent = expanded ? "Свернуть" : `Показать все (${cards.length})`;
 }
 
 function bindServiceButtons() {
   document.querySelectorAll("[data-service]").forEach((btn) => {
     btn.onclick = () => {
       if (editMode) return;
-      const select = document.querySelector("#serviceSelect");
-      if (select) select.value = btn.dataset.service;
-      openMobileLeadForm();
-      (document.querySelector("#request") || document.querySelector("#contact"))?.scrollIntoView({ behavior: "smooth" });
+      setLeadModalOpen(true, { service: btn.dataset.service || "", focus: true });
     };
   });
 }
@@ -329,44 +384,76 @@ function syncPricesToggle() {
   btn.textContent = expanded ? "Свернуть" : `Показать все (${rows.length})`;
 }
 
-function initMobileUI() {
-  const form = document.querySelector("#contact form, #leadForm");
-  if (form && !document.querySelector(".mobile-contact-trigger")) {
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "mobile-contact-trigger";
-    trigger.textContent = "Заполнить заявку";
-    trigger.addEventListener("click", () => {
-      form.classList.add("is-form-open");
-      trigger.style.display = "none";
-      const firstInput = form.querySelector("input, select, textarea");
-      if (firstInput) firstInput.focus();
+function initLeadFormUI() {
+  document.getElementById("leadOpenBtn")?.addEventListener("click", () => {
+    setLeadModalOpen(true, { focus: true });
+  });
+
+  document.getElementById("leadCloseBtn")?.addEventListener("click", () => {
+    setLeadModalOpen(false, { focus: false });
+  });
+
+  document.getElementById("leadModalBackdrop")?.addEventListener("click", () => {
+    setLeadModalOpen(false, { focus: false });
+  });
+
+  document.querySelectorAll("[data-open-lead]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (editMode) return;
+      e.preventDefault();
+      setLeadModalOpen(true, { focus: true });
     });
-    form.before(trigger);
-  }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const modal = document.getElementById("leadModal");
+      if (modal && !modal.hidden) {
+        setLeadModalOpen(false, { focus: false });
+      }
+    }
+  });
 
   let floatCta = document.querySelector(".mobile-float-cta");
   if (!floatCta) {
     floatCta = document.createElement("a");
-    floatCta.href = document.querySelector("#request") ? "#request" : "#contact";
+    floatCta.href = "#request";
     floatCta.className = "mobile-float-cta";
     floatCta.innerHTML = `<span>Рассчитать стоимость</span><span>→</span>`;
-    floatCta.addEventListener("click", openMobileLeadForm);
+    floatCta.addEventListener("click", (e) => {
+      e.preventDefault();
+      setLeadModalOpen(true, { focus: true });
+    });
     document.body.appendChild(floatCta);
   }
 
   function onScroll() {
-    const show = window.innerWidth <= 768 && window.scrollY > 360;
-    floatCta.classList.toggle("is-visible", show);
+    if (window.innerWidth > 768 || window.scrollY <= 360) {
+      floatCta.classList.remove("is-visible");
+      return;
+    }
+    const requestSection = document.getElementById("request");
+    if (requestSection) {
+      const rect = requestSection.getBoundingClientRect();
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      if (rect.top <= window.innerHeight * 0.85 || nearBottom) {
+        floatCta.classList.remove("is-visible");
+        return;
+      }
+    }
+    floatCta.classList.add("is-visible");
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
   onScroll();
+}
 
-  document.querySelectorAll('a[href="#request"], a[href="#contact"]').forEach((link) => {
-    link.addEventListener("click", openMobileLeadForm);
-  });
+function showFormStatus(type, text) {
+  const statusEl = document.getElementById("success");
+  if (!statusEl) return;
+  statusEl.textContent = text;
+  statusEl.className = `form-status is-visible is-${type}`;
 }
 
 const burger = document.querySelector(".burger"), nav = document.querySelector(".nav");
@@ -388,22 +475,68 @@ phone?.addEventListener("input", () => {
   phone.value = s;
 });
 
-document.querySelector("#leadForm")?.addEventListener("submit", (e) => {
+document.querySelector("#leadForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = e.currentTarget, d = new FormData(f), digits = String(d.get("phone") || "").replace(/\D/g, "");
-  if (!String(d.get("name") || "").trim()) return alert("Укажите имя");
-  if (digits.length < 11) return alert("Проверьте номер телефона");
-  if (!f.querySelector("[type=checkbox]").checked) return alert("Нужно согласие на обработку данных");
-  const out = document.querySelector("#success");
-  out.textContent =
-    "Заявка сформирована (демо):\nИмя: " +
-    d.get("name") +
-    "\nТелефон: " +
-    d.get("phone") +
-    "\nУслуга: " +
-    (d.get("service") || "не выбрана");
-  out.classList.add("show");
-  f.reset();
+  const form = e.currentTarget;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
+
+  const name = String(data.get("name") || "").trim();
+  const phoneVal = String(data.get("phone") || "").trim();
+  const digits = phoneVal.replace(/\D/g, "");
+  const service = String(data.get("service") || "").trim();
+  const message = String(data.get("message") || "").trim();
+  const agreed = Boolean(form.querySelector('input[type="checkbox"]')?.checked);
+
+  if (!name) {
+    showFormStatus("error", "Укажите ваше имя.");
+    return;
+  }
+  if (digits.length < 11) {
+    showFormStatus("error", "Введите корректный номер телефона.");
+    return;
+  }
+  if (!agreed) {
+    showFormStatus("error", "Подтвердите согласие на обработку персональных данных.");
+    return;
+  }
+
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    showFormStatus("error", "Не указаны TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID в начале js/main.js.");
+    return;
+  }
+
+  const text = [
+    "Новая заявка с сайта ВЫСОТА",
+    `Имя: ${name}`,
+    `Телефон: ${phoneVal}`,
+    `Услуга: ${service || "не выбрана"}`,
+    `Комментарий: ${message || "—"}`
+  ].join("\n");
+
+  if (submitBtn) submitBtn.disabled = true;
+  showFormStatus("success", "Отправляем заявку...");
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text
+      })
+    });
+    const result = await res.json();
+    if (!res.ok || !result.ok) {
+      throw new Error(result.description || "Ошибка ответа Telegram API");
+    }
+    showFormStatus("success", "Заявка отправлена. Свяжемся с вами в ближайшее время.");
+    form.reset();
+  } catch (err) {
+    showFormStatus("error", `Не удалось отправить заявку: ${err.message}`);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });
 
 const yearEl = document.getElementById("year");
@@ -453,6 +586,20 @@ function createToolbar() {
     document.getElementById("exportDataBtn").style.display = show;
     document.getElementById("resetDataBtn").style.display = show;
     document.getElementById("toggleEditBtn").textContent = editMode ? "Завершить правку" : "Править сайт";
+    if (!editMode) {
+      document.querySelectorAll('[contenteditable="true"]').forEach((el) => {
+        el.removeAttribute("contenteditable");
+        el.style.outline = "";
+        el.style.outlineOffset = "";
+        el.style.cursor = "";
+      });
+      document.querySelectorAll("[data-path], [data-wfield]").forEach((el) => {
+        el.style.outline = "";
+        el.style.outlineOffset = "";
+        el.style.cursor = "";
+        el.onclick = null;
+      });
+    }
     renderAll();
   };
 
@@ -643,5 +790,5 @@ function enableInlineEditing() {
 }
 
 renderAll();
-initMobileUI();
+initLeadFormUI();
 createToolbar();
